@@ -86,7 +86,7 @@
     #define BOARD_LED_IS_RGB    0
     #define BOARD_PIN_BUTTON    0       // BOOT button (active low)
     #define BOARD_FLASH_MB      16
-    #define BOARD_PSRAM_MB      8       // not yet verified with esptool
+    #define BOARD_PSRAM_MB      2       // QUAD PSRAM in the chip package (ESP32-S3R2), verified with esptool
     #define BOARD_HAS_NATIVE_USB 1
 
     #define BOARD_HAS_MODEM     1
@@ -114,8 +114,8 @@
     #define BOARD_SD_MOSI       11
     #define BOARD_SD_CS         10
 
-    // Optional camera (DVP). NOTE: Y2/Y6/PCLK use GPIO35/36/37, which octal
-    // PSRAM also needs - the camera and octal PSRAM cannot be used together.
+    // Optional camera (DVP). Y2/Y6/PCLK use GPIO35/36/37. That is fine here: this
+    // board's PSRAM is QUAD and leaves 35-37 free (octal PSRAM would need them).
     #define BOARD_CAM_PWDN      (-1)
     #define BOARD_CAM_RESET     (-1)    // NC
     #define BOARD_CAM_XCLK      21

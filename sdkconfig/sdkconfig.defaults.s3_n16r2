@@ -1,0 +1,6 @@
+# ESP32-S3 with 16 MB QUAD flash (3.3 V) + 2 MB QUAD PSRAM (in-package, ESP32-S3R2)
+# (verified with esptool on Module 20: "Embedded PSRAM 2MB (AP_3v3)", flash quad 3.3 V)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_QUAD=y

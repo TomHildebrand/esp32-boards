@@ -46,7 +46,7 @@ Host is Windows; `pio` is not on PATH.
 | `m17_esp32s3` | 17 | ESP32-S3-DevKitC-1**U** N16R8 44-pin clone, **external antenna** (U.FL) | same | WS2812 GPIO48 (verified) | COM12 | COM17 |
 | `m18_esp32s3` | 18 | ESP32-S3-DevKitC-1**U** N16R8 44-pin clone, **external antenna** (U.FL) | same | WS2812 GPIO48 (verified) | COM13 | COM18 |
 | `m19_esp32s3` | 19 | **Genuine Espressif** ESP32-S3-DevKitC-1 N32R16V, 44-pin, on-board antenna | 32 MB octal flash + 16 MB octal PSRAM (1.8 V) | WS2812 GPIO38 (verified) | COM14 (CP210x) | COM16 |
-| `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU** (WROOM-1 N16R8, SIM7080G) | 16 MB quad + 8 MB PSRAM (not verified) | none | not set yet | – |
+| `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU**, SIM7080G modem. MAC 10:BD:A3:6D:B2:94 | ESP32-S3 rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (S3R2) | none | – (no USB-UART chip) | COM19 (flash + console) |
 
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
@@ -95,7 +95,21 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
 - **LILYGO T-SIM7080G-S3 (Module 20):** this unit is the "Standard" variant **without** the AXP2101 PMU, so there is no PMU init.
   - Pins in `board.h` come from LILYGO's "T-SIM7080G-S3 Standard PINOUT" diagram (the user has a copy at `OneDrive\Desktop\temp\`).
   - LilyGO's GitHub examples are for the PMU variant and use **different** modem pins (PWR 41 / DTR 42 / RI 3). Don't copy pins from them.
-  - The camera uses GPIO35/36/37, which octal PSRAM also needs, so the two can't be used together. Its PSRAM type and size are **not yet verified**; run esptool `flash_id` once the board is connected.
+  - **Memory is 2 MB QUAD PSRAM** (in the chip package), not the 8 MB octal of an N16R8. This was verified with esptool on 2026-11-28. Hence `memory_type = qio_qspi` and `sdkconfig.defaults.s3_n16r2`. Quad PSRAM leaves GPIO35/36/37 free, so the camera can be used together with PSRAM.
+  - Factory firmware was LilyGO's "ATDebug" sketch (Arduino 2.0.x): a USB↔modem AT bridge, silent until you type. Partition table: Arduino default 16 MB (app0/app1 3 MB each, ffat, coredump); app1 boots.
+  - Modem: SIMCOM SIM7080, firmware `1951B17SIM7080`. It has a **Hologram** SIM:
+    - APN `hologram`, no username or password, dynamic IP. The APN is stored in the modem (`AT+CGDCONT=1,"IP","hologram"`).
+    - Registers roaming on **Verizon, LTE-M (CAT-M1) band 13**, with LTE-M and NB-IoT both allowed (`CNMP=2`, `CMNB=3`).
+    - The data connection is not persistent. Firmware must open it after every start (`AT+CNCFG=0,1,"hologram"`, `AT+CNACT=0,1`).
+  - Two USB-C plugs:
+    - **"ESP-USB"** is the S3 (COM19).
+    - **"MODEM-USB"** is the SIM7080's own USB (VID 1E0E PID 9205). It needs SIMCom's "SIM7070/SIM7080/SIM7090 Series Windows USB Driver V1.00" (Microsoft-signed; linked from LilyGO's LilyGo-Modem-Series upgrade guide). Without it, Device Manager shows Code 28. Installed on 2026-11-28.
+    - Ports on MODEM-USB:
+      - COM21: AT port, talks to the modem directly, bypassing the ESP32
+      - COM22: NMEA
+      - COM23: diagnostics, used for modem firmware upgrades
+      - plus a Windows modem and a WWAN network adapter
+    - `pnputil` exists only in 64-bit System32. From a 32-bit "(x86)" PowerShell, call it as `$env:windir\Sysnative\pnputil.exe`.
 - Don't probe COM3: it's an LG device, not an ESP board.
 
 ## Repo
