@@ -93,12 +93,14 @@
     #define BOARD_HAS_SD_CARD   1
     #define BOARD_HAS_CAMERA_PORT 1
 
-    // SIM7080G modem (UART pins from the ESP32-S3's point of view)
+    // SIM7080G modem (UART pins from the ESP32-S3's point of view). RX/TX verified on
+    // Module 20: the modem answers AT only with RX=5/TX=4. They are also the header's
+    // "RX"/"TX" pins. The modem is OFF after power-up: pulse PWRKEY HIGH for ~1 s.
     #define BOARD_MODEM_PWR_PIN 46      // PWRKEY (GPIO46 is a strapping pin)
     #define BOARD_MODEM_DTR_PIN 7
     #define BOARD_MODEM_RI_PIN  6       // RING
-    #define BOARD_MODEM_RX_PIN  4       // ESP RX  <- modem TXD
-    #define BOARD_MODEM_TX_PIN  5       // ESP TX  -> modem RXD
+    #define BOARD_MODEM_RX_PIN  5       // ESP RX  <- modem TXD
+    #define BOARD_MODEM_TX_PIN  4       // ESP TX  -> modem RXD
 
     // I2C on the 2x STEMMA QT / Qwiic connectors
     #define BOARD_I2C_SDA       3
@@ -116,6 +118,8 @@
 
     // Optional camera (DVP). Y2/Y6/PCLK use GPIO35/36/37. That is fine here: this
     // board's PSRAM is QUAD and leaves 35-37 free (octal PSRAM would need them).
+    // Without a camera, SIOD (GPIO1) and SIOC (GPIO41) still carry ~6 kOhm to an
+    // unpowered rail (pin survey, Module 20): fine as OUTPUTS, useless as inputs.
     #define BOARD_CAM_PWDN      (-1)
     #define BOARD_CAM_RESET     (-1)    // NC
     #define BOARD_CAM_XCLK      21

@@ -95,6 +95,19 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
 - **LILYGO T-SIM7080G-S3 (Module 20):** this unit is the "Standard" variant **without** the AXP2101 PMU, so there is no PMU init.
   - Pins in `board.h` come from LILYGO's "T-SIM7080G-S3 Standard PINOUT" diagram (the user has a copy at `OneDrive\Desktop\temp\`).
   - LilyGO's GitHub examples are for the PMU variant and use **different** modem pins (PWR 41 / DTR 42 / RI 3). Don't copy pins from them.
+  - **Modem UART is ESP RX = GPIO5, TX = GPIO4.** Verified on 2026-12-03: the modem answers AT only this way round, and the header's "TX"/"RX" pins are these two. `board.h` had them swapped until then.
+  - **The modem is off after power-up.** Pulse PWRKEY (GPIO46) HIGH for about 1 s, and it answers AT within a few seconds. A second pulse while it's on switches it off, so check for an AT answer first.
+  - Header pins:
+    - left: TX(4) RX(5) 3V3 GND SCL(2) SDA(3) 41 40 39 38 15 16 37 21 GND VBUS
+    - right: VBAT MISO(13) SCK(12) MOSI(11) 45 48 17 0 35 36 9 14 47 1 GND 3V3
+    - GPIO33/34/43/44 are not brought out.
+  - **Pins that are not free** (pin survey of the module alone, 2026-12-03, `IoT-Controller-IO-Test/diag/pin_survey`):
+    - GPIO1 and GPIO41 (camera SIOD/SIOC): about 6 kΩ to an unpowered rail, so they read LOW even against a 10 kΩ pull-up. Usable as outputs only.
+    - GPIO45 and GPIO48: driven HIGH whenever the modem is on, GNSS on or off. Don't use them. GPIO45 is also a strapping pin.
+    - GPIO4/5/6: modem UART and RING. GPIO2/3: I2C with pull-ups. GPIO18: solar divider (reads LOW). GPIO8: battery divider.
+    - GPIO0: BOOT strap. Use it only as an output whose load goes to 3V3 (e.g. an active-low LED), never as an input.
+    - GPIO17 looked free with GNSS on but without a fix. LilyGO lists it as GNSS PPS, so it's safe only if firmware never enables GNSS.
+  - GNSS is off unless firmware sends `AT+CGNSPWR=1`, which is not kept across power cycles.
   - **Memory is 2 MB QUAD PSRAM** (in the chip package), not the 8 MB octal of an N16R8. This was verified with esptool on 2026-11-28. Hence `memory_type = qio_qspi` and `sdkconfig.defaults.s3_n16r2`. Quad PSRAM leaves GPIO35/36/37 free, so the camera can be used together with PSRAM.
   - Factory firmware was LilyGO's "ATDebug" sketch (Arduino 2.0.x): a USB↔modem AT bridge, silent until you type. Partition table: Arduino default 16 MB (app0/app1 3 MB each, ffat, coredump); app1 boots.
   - Modem: SIMCOM SIM7080, firmware `1951B17SIM7080`. It has a **Hologram** SIM:
