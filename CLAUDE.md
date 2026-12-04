@@ -108,6 +108,12 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
     - GPIO0: BOOT strap. Use it only as an output whose load goes to 3V3 (e.g. an active-low LED), never as an input.
     - GPIO17 looked free with GNSS on but without a fix. LilyGO lists it as GNSS PPS, so it's safe only if firmware never enables GNSS.
   - GNSS is off unless firmware sends `AT+CGNSPWR=1`, which is not kept across power cycles.
+  - **IoT Controller PCB Rev 2** (carrier for this module) is frozen in `board.h` (`BOARD_HAS_METER_IO`, verified 2026-12-04):
+    - Meters 1–8 on GPIO 9, 40, 39, 38, 15, 16, 37, 21 (closed switch = LOW).
+    - LEDs 1–8 on GPIO 1, 47, 14, 41, 36, 35, 17, 0.
+    - GPIO41 is an output (LED4) because it can't be an input on this module.
+    - LED8 on GPIO0 is **active-low** (anode to 3V3), so GPIO0 stays HIGH at reset. Apps must drive each LED with `BOARD_METER_LED_ON[i]`, not a hard-coded HIGH.
+    - Don't change these pins without a new PCB revision.
   - **Memory is 2 MB QUAD PSRAM** (in the chip package), not the 8 MB octal of an N16R8. This was verified with esptool on 2026-11-28. Hence `memory_type = qio_qspi` and `sdkconfig.defaults.s3_n16r2`. Quad PSRAM leaves GPIO35/36/37 free, so the camera can be used together with PSRAM.
   - Factory firmware was LilyGO's "ATDebug" sketch (Arduino 2.0.x): a USB↔modem AT bridge, silent until you type. Partition table: Arduino default 16 MB (app0/app1 3 MB each, ffat, coredump); app1 boots.
   - Modem: SIMCOM SIM7080, firmware `1951B17SIM7080`. It has a **Hologram** SIM:

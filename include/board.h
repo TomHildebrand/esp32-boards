@@ -12,8 +12,10 @@
  *   BOARD_PIN_LED         user LED GPIO, -1 = none
  *   BOARD_LED_IS_RGB      1 = WS2812 RGB LED, 0 = plain LED
  *   BOARD_PIN_BUTTON      user/BOOT button GPIO (active low), -1 = none
- * plus optional feature flags (BOARD_HAS_MODEM, BOARD_HAS_SD_CARD, BOARD_HAS_CAMERA_PORT)
- * and their pins. Apps state their requirements with #if checks, e.g.
+ * plus optional feature flags (BOARD_HAS_MODEM, BOARD_HAS_SD_CARD, BOARD_HAS_CAMERA_PORT,
+ * BOARD_HAS_METER_IO) and their pins. BOARD_HAS_METER_IO = the module sits on the
+ * IoT Controller PCB: BOARD_METER_GPIOS / BOARD_METER_LED_GPIOS / BOARD_METER_LED_ON
+ * (per-LED "on" level, 1 or 0) / BOARD_METER_CLOSED, BOARD_METER_COUNT entries each. Apps state their requirements with #if checks, e.g.
  *   #if BOARD_PSRAM_MB < 2
  *   #error "This app needs at least 2 MB PSRAM"
  *   #endif
@@ -137,6 +139,28 @@
     #define BOARD_CAM_Y3        15
     #define BOARD_CAM_Y2        35
 
+    // IoT Controller PCB Rev 2 (carrier board for this module). FROZEN 2026-12-04:
+    // verified on Module 20 with the I/O test, channels 1, 2, 3, 8 populated.
+    // Uses the camera pins, so the camera connector must stay empty.
+    //  - Meter inputs: 10 kOhm pull-up to 3V3 on the PCB, 220 Ohm to the screw terminal,
+    //    reed/Hall switch to GND. Closed switch = LOW. Use INPUT_PULLUP as well.
+    //  - LED outputs: 680 Ohm + LED. LED1-7 to GND (HIGH = on).
+    //  - Two pins are used "the other way round":
+    //    * GPIO41 is an OUTPUT (LED4), not an input: on this module GPIO41 and GPIO1 carry
+    //      ~6 kOhm to an unpowered rail (camera SIOC/SIOD pull-ups), so they can't be inputs.
+    //    * GPIO0 (LED8) is the BOOT strap and must be HIGH at reset, so LED8 is ACTIVE-LOW:
+    //      GPIO0 -> 680 Ohm -> LED cathode, LED anode -> 3V3. LOW = on. LED8 also lights
+    //      while the BOOT button is held. Never use GPIO0 as an input on this PCB.
+    //  - Kept free: SD card (11/12/13, CS 10), I2C/Qwiic (2/3). Unusable: 45/48 (modem).
+    #define BOARD_HAS_METER_IO      1
+    #define BOARD_METER_COUNT       8
+    //                               Meter1 Meter2 Meter3 Meter4 Meter5 Meter6 Meter7 Meter8
+    #define BOARD_METER_GPIOS       {     9,    40,    39,    38,    15,    16,    37,    21 }
+    //                               LED1   LED2   LED3   LED4   LED5   LED6   LED7   LED8
+    #define BOARD_METER_LED_GPIOS   {     1,    47,    14,    41,    36,    35,    17,     0 }
+    #define BOARD_METER_LED_ON      {     1,     1,     1,     1,     1,     1,     1,     0 }  // level that lights the LED
+    #define BOARD_METER_CLOSED      0       // input level while the reed/Hall switch is closed
+
 /* ---------------------------------------------------------------------------- */
 #else
     #error "No board selected: add -DBOARD_xxx to build_flags in platformio.ini"
@@ -151,4 +175,7 @@
 #endif
 #ifndef BOARD_HAS_CAMERA_PORT
     #define BOARD_HAS_CAMERA_PORT   0
+#endif
+#ifndef BOARD_HAS_METER_IO
+    #define BOARD_HAS_METER_IO      0
 #endif
