@@ -20,6 +20,9 @@
  * BOARD_DISPLAY_WIDTH / _HEIGHT (pixels, native orientation), BOARD_DISPLAY_BUS_I2C (1 = I2C)
  * with BOARD_DISPLAY_I2C_ADDR / _SDA / _SCL, or BOARD_DISPLAY_BUS_SPI (1 = SPI) with
  * BOARD_DISPLAY_SPI_HOST_NUM (1 = HSPI/SPI2, 2 = VSPI/SPI3) / _MOSI / _MISO / _SCLK / _CS / _DC;
+ * or BOARD_DISPLAY_BUS_RGB (1 = 16-bit RGB565 parallel, ESP32-S3) with BOARD_DISPLAY_RGB_DATA
+ * (16 GPIOs: B0-B4, G0-G5, R0-R4) / _HSYNC / _VSYNC / _DE / _PCLK, BOARD_DISPLAY_PCLK_HZ and the
+ * timing BOARD_DISPLAY_H/V_FRONT_PORCH / _PULSE_WIDTH / _BACK_PORCH, BOARD_DISPLAY_PCLK_ACTIVE_NEG;
  * BOARD_DISPLAY_RST (-1 = none), BOARD_DISPLAY_BL (backlight, -1 = none) / BOARD_DISPLAY_BL_ON.
  * BOARD_HAS_TOUCH = touch panel: BOARD_TOUCH_DRIVER (string), BOARD_TOUCH_I2C_ADDR / _SDA / _SCL /
  * _INT / _RST (-1 = none), raw range BOARD_TOUCH_X_MAX / _Y_MAX in the display's native orientation.
@@ -182,6 +185,75 @@
     #define BOARD_FLASH_MB      32
     #define BOARD_PSRAM_MB      16
     #define BOARD_HAS_NATIVE_USB 1
+
+/* ---------------------------------------------------------------------------- */
+#elif defined(BOARD_ELECROW_CROWPANEL_7)
+    // Elecrow CrowPanel ESP32 HMI 7.0" (DIS08070H), silkscreen "ESP32 Display-7 Inch", no version
+    // number. ESP32-S3-WROOM-1-N4R8, CH340 USB-C (UART0), 800x480 RGB TN LCD, GT911 touch.
+    // Verified on Module 27 (2026-12-06): ESP32-S3 rev v0.2, 4 MB quad flash, 8 MB octal PSRAM,
+    // LCD text/colours/orientation correct (landscape, USB on the left), touch matches the LCD.
+    // No PCA9557 on I2C, so this is a pre-V3.0 board (V3.0 adds a PCA9557 for touch timing).
+    // Red PWR LED only. BOOT is GPIO0 = the LCD pixel clock: not readable as a user button.
+    // The RGB bus uses GPIO0/1/3-9/14-16/21/39-41/45-48, so few pins are left (see headers below).
+    #define BOARD_NAME          "Elecrow CrowPanel ESP32 7.0\" 800x480 RGB LCD + GT911 touch"
+    #define BOARD_PIN_LED       (-1)    // red PWR LED only (verified)
+    #define BOARD_LED_IS_RGB    0
+    #define BOARD_PIN_BUTTON    (-1)    // BOOT = GPIO0 = LCD PCLK, not usable at run time
+    #define BOARD_FLASH_MB      4
+    #define BOARD_PSRAM_MB      8
+    #define BOARD_HAS_NATIVE_USB 1      // chip has it, but the USB-C plug goes to the CH340
+
+    // 7.0" TN LCD (EK9716BD3 + EK73002ACGB), 800x480 landscape, 16-bit RGB565 parallel.
+    // Pins and timing from Elecrow's sample code (also on their wiki); verified with LovyanGFX Bus_RGB.
+    #define BOARD_HAS_DISPLAY           1
+    #define BOARD_DISPLAY_DRIVER        "EK9716"
+    #define BOARD_DISPLAY_WIDTH         800
+    #define BOARD_DISPLAY_HEIGHT        480
+    #define BOARD_DISPLAY_BUS_RGB       1
+    //                                   B0  B1  B2  B3  B4  G0  G1  G2  G3  G4  G5  R0  R1  R2  R3  R4
+    #define BOARD_DISPLAY_RGB_DATA      { 15,  7,  6,  5,  4,  9, 46,  3,  8, 16,  1, 14, 21, 47, 48, 45 }
+    #define BOARD_DISPLAY_HSYNC         39
+    #define BOARD_DISPLAY_VSYNC         40
+    #define BOARD_DISPLAY_DE            41
+    #define BOARD_DISPLAY_PCLK          0
+    #define BOARD_DISPLAY_PCLK_HZ       15000000
+    #define BOARD_DISPLAY_H_FRONT_PORCH 40
+    #define BOARD_DISPLAY_H_PULSE_WIDTH 48
+    #define BOARD_DISPLAY_H_BACK_PORCH  40
+    #define BOARD_DISPLAY_V_FRONT_PORCH 1
+    #define BOARD_DISPLAY_V_PULSE_WIDTH 31
+    #define BOARD_DISPLAY_V_BACK_PORCH  13
+    #define BOARD_DISPLAY_PCLK_ACTIVE_NEG 1     // HSYNC/VSYNC polarity 0, DE idle low, PCLK idle low
+    #define BOARD_DISPLAY_RST           (-1)
+    #define BOARD_DISPLAY_BL            2       // backlight (HIGH = on, PWM-dimmable)
+    #define BOARD_DISPLAY_BL_ON         1
+
+    // Capacitive touch GT911 (product ID "911", firmware 0x1060, configured 800x480), verified.
+    // INT/RST are not wired to the ESP32 on this version, so it answers at 0x5D.
+    #define BOARD_HAS_TOUCH         1
+    #define BOARD_TOUCH_DRIVER      "GT911"
+    #define BOARD_TOUCH_I2C_ADDR    0x5D
+    #define BOARD_TOUCH_SDA         19      // also the HY2.0 "I2C" header
+    #define BOARD_TOUCH_SCL         20
+    #define BOARD_TOUCH_INT         (-1)
+    #define BOARD_TOUCH_RST         (-1)
+    #define BOARD_TOUCH_X_MAX       799
+    #define BOARD_TOUCH_Y_MAX       479
+
+    #define BOARD_I2C_SDA       19      // shared with the touch controller
+    #define BOARD_I2C_SCL       20
+
+    // From Elecrow's wiki, NOT verified on hardware:
+    #define BOARD_HAS_SD_CARD   1       // TF card, SPI mode
+    #define BOARD_SD_SCK        12
+    #define BOARD_SD_MISO       13
+    #define BOARD_SD_MOSI       11
+    #define BOARD_SD_CS         10
+    #define BOARD_I2S_BCLK      42      // speaker amplifier (SPK, PH2.0)
+    #define BOARD_I2S_LRCLK     18
+    #define BOARD_I2S_DOUT      17
+    #define BOARD_PIN_GPIO_HEADER 38    // HY2.0 "GPIO_D" header
+    // HY2.0 "UART" header: RX 44 / TX 43 (= UART0, shared with the CH340 console)
 
 /* ---------------------------------------------------------------------------- */
 #elif defined(BOARD_LILYGO_T_SIM7080G_S3)

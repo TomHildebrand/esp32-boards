@@ -50,6 +50,7 @@ Host is Windows; `pio` is not on PATH.
 | `m22_thingplus` | 22 | SparkFun ESP32 Thing Plus WRL-15663, WROOM-32D, micro-USB, on-board antenna, Qwiic, LiPo charger. MAC E8:DB:84:3D:35:7C | ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM (probe: PSRAM ID read fails) | blue GPIO13, HIGH = on (verified) | COM24 (CP2102) | – |
 | `m23_heltec_wk32v2` | 23 | Heltec WiFi Kit 32 V2 (silkscreen "HTIT-WB32"), micro-USB, 0.96" OLED, on-board antenna, LiPo charger. MAC 08:3A:F2:71:2D:C8 | ESP32-D0WDQ6 rev v1.0, 8 MB flash (DIO), no PSRAM, **26 MHz crystal** | white GPIO25, HIGH = on (verified) | COM4 (CP2102, shared with Module 12) | – |
 | `m26_wt32sc01` | 26 | Wireless-tag WT32-SC01 V3.2, ESP32-WROVER-B, USB-C, 3.5" 320x480 LCD (ST7796, SPI) + FT6336U capacitive touch. MAC 30:83:98:4A:24:24 | ESP32-D0WD rev v1.0, 4 MB flash, **8 MB PSRAM chip, 4 MB mapped** (ESP-IDF boot log) | none (red power LED only, verified) | COM25 (CP210x) | – |
+| `m27_elecrow7` | 27 | Elecrow CrowPanel ESP32 7.0" (silkscreen "ESP32 Display-7 Inch", no version; no PCA9557 = pre-V3.0), ESP32-S3-WROOM-1-N4R8, USB-C, 800x480 RGB LCD + GT911 touch. MAC EC:DA:3B:98:6B:DC | ESP32-S3 rev v0.2: 4 MB quad flash + 8 MB octal PSRAM in-package (S3R8) | none (red PWR LED only, verified) | COM26 (CH340) | – (USB-C goes to the CH340) |
 
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
@@ -149,6 +150,15 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
   - No user LED or button; red power LED only. GPIO16/17 are used by the PSRAM.
   - Pins came from the LovyanGFX autodetect table (`board_WT32_SC01`) and were confirmed with a probe.
   - Factory content: the user's own app (WiFi static IP, OTA, Telnet). Full backup: `C:/pio-build/board-backups/wt32sc01v32_COM25_3083984a2424_full4MB.bin`.
+- **Elecrow CrowPanel 7.0" (Module 27):**
+  - LCD: 16-bit RGB565 parallel (EK9716), 800x480 landscape, USB on the left. Pins and timing in `board.h` come from Elecrow's sample code and wiki; verified with LovyanGFX `Bus_RGB`/`Panel_RGB` (text, colours, orientation). Backlight GPIO2, HIGH = on.
+  - Touch: GT911 at 0x5D (product ID "911", firmware 0x1060, configured 800x480), SDA 19 / SCL 20, INT/RST not wired. Raw coordinates match the LCD with no rotation. Verified.
+  - Hardware versions: V3.0 adds a PCA9557 I/O expander (I2C 0x18) that sequences the touch reset/INT. This unit has none, so no reset sequence is needed. Code for V3.0 must run Elecrow's PCA9557 sequence before touch init.
+  - BOOT is GPIO0 = LCD pixel clock: usable for flashing, not as a run-time button. `BOARD_PIN_BUTTON` is -1.
+  - The base PlatformIO board (`esp32-s3-devkitc-1`) defaults to an 8 MB Arduino partition table. The hw type sets `board_build.arduino.partitions = default.csv` (4 MB). Don't use `board_build.partitions`: ESP-IDF builds then look for that CSV in the project and fail.
+  - SD card, I2S speaker and header pins come from Elecrow's wiki and are not verified.
+  - ESP-IDF Hello World verified: "Found 8MB PSRAM device" (octal, AP, 64 Mbit).
+  - Factory content: Elecrow LVGL demo (logs harmless GPIO errors). Full backup: `C:/pio-build/board-backups/elecrow7_COM26_ecda3b986bdc_full4MB.bin`.
 - **CP2102 serial number "0001"** (Modules 12 and 23): Windows assigns the COM port by USB serial number, so every board whose CP2102 reports "0001" gets COM4. Connect only one of them at a time.
 - Don't probe COM3: it's an LG device, not an ESP board.
 
