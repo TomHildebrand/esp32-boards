@@ -26,6 +26,8 @@
  * BOARD_DISPLAY_RST (-1 = none), BOARD_DISPLAY_BL (backlight, -1 = none) / BOARD_DISPLAY_BL_ON.
  * BOARD_HAS_TOUCH = touch panel: BOARD_TOUCH_DRIVER (string), BOARD_TOUCH_I2C_ADDR / _SDA / _SCL /
  * _INT / _RST (-1 = none), raw range BOARD_TOUCH_X_MAX / _Y_MAX in the display's native orientation.
+ * Resistive SPI touch instead: BOARD_TOUCH_RESISTIVE 1, BOARD_TOUCH_BUS_SPI 1, BOARD_TOUCH_SPI_CS, and a
+ * per-unit calibration BOARD_TOUCH_CAL_* (see the board block).
  * BOARD_PIN_VEXT / BOARD_VEXT_ON: switched peripheral power rail and the level that turns it on.
  * Apps state their requirements with #if checks, e.g.
  *   #if BOARD_PSRAM_MB < 2
@@ -158,6 +160,77 @@
     #define BOARD_TOUCH_RST         (-1)
     #define BOARD_TOUCH_X_MAX       319
     #define BOARD_TOUCH_Y_MAX       479
+
+/* ---------------------------------------------------------------------------- */
+#elif defined(BOARD_ADAFRUIT_FEATHER_ESP32_TFT35)
+    // Adafruit HUZZAH32 ESP32 Feather (WROOM-32E, micro-USB, CP210x) + Adafruit 3.5" 480x320 TFT
+    // FeatherWing V1 (HX8357D LCD, STMPE610 resistive touch, microSD), stacked.
+    // Verified on Module 25 (2026-12-06): ESP32-D0WD-V3 rev v3.0, 4 MB flash, no PSRAM; red LED
+    // GPIO13; LCD text/colours/orientation; STMPE610 (ID 0x0811); SD card read (SDHC 15 GB);
+    // VBAT 4.26 V on a charged LiPo. Buttons: RESET on both boards (no user button); the
+    // FeatherWing's "Enable" switch turns the Feather's 3V3 regulator on/off.
+    #define BOARD_NAME          "Adafruit HUZZAH32 Feather + 3.5\" 480x320 TFT FeatherWing"
+    #define BOARD_PIN_LED       13      // red LED (verified)
+    #define BOARD_LED_IS_RGB    0
+    #define BOARD_PIN_BUTTON    (-1)    // RESET only
+    #define BOARD_FLASH_MB      4
+    #define BOARD_PSRAM_MB      0
+    #define BOARD_HAS_NATIVE_USB 0
+
+    #define BOARD_BAT_ADC_PIN       35      // A13, VBAT through a 1:2 divider (x2 = battery voltage)
+    #define BOARD_BAT_ADC_DIVIDER   2
+
+    // Shared SPI bus (Feather default VSPI pins): LCD, touch and SD card
+    #define BOARD_SPI_SCK       5
+    #define BOARD_SPI_MOSI      18
+    #define BOARD_SPI_MISO      19
+    #define BOARD_I2C_SDA       23      // Feather I2C (nothing on it with the FeatherWing alone)
+    #define BOARD_I2C_SCL       22
+
+    // 3.5" LCD HX8357D, native 320x480 portrait. Verified landscape: rotation 1 (Adafruit_HX8357
+    // setRotation(1)) = 480x320 with the Feather's micro-USB on the LEFT.
+    #define BOARD_HAS_DISPLAY           1
+    #define BOARD_DISPLAY_DRIVER        "HX8357D"
+    #define BOARD_DISPLAY_WIDTH         320
+    #define BOARD_DISPLAY_HEIGHT        480
+    #define BOARD_DISPLAY_BUS_SPI       1
+    #define BOARD_DISPLAY_SPI_HOST_NUM  2       // VSPI (SPI3), shared with touch and SD
+    #define BOARD_DISPLAY_SPI_MOSI      BOARD_SPI_MOSI
+    #define BOARD_DISPLAY_SPI_MISO      BOARD_SPI_MISO
+    #define BOARD_DISPLAY_SPI_SCLK      BOARD_SPI_SCK
+    #define BOARD_DISPLAY_SPI_CS        15
+    #define BOARD_DISPLAY_SPI_DC        33
+    #define BOARD_DISPLAY_RST           (-1)    // tied to the Feather's RESET
+    #define BOARD_DISPLAY_BL            (-1)    // always on ("Lite" pin not connected to a GPIO)
+    #define BOARD_DISPLAY_BL_ON         1
+
+    // Resistive touch STMPE610 on the shared SPI bus. Use a stylus or fingernail.
+    #define BOARD_HAS_TOUCH         1
+    #define BOARD_TOUCH_DRIVER      "STMPE610"
+    #define BOARD_TOUCH_RESISTIVE   1
+    #define BOARD_TOUCH_BUS_SPI     1
+    #define BOARD_TOUCH_SPI_CS      32
+    #define BOARD_TOUCH_INT         (-1)
+    #define BOARD_TOUCH_RST         (-1)
+    // Calibration of THIS unit (Module 25), landscape rotation 1, raw 12-bit values.
+    // Raw Y runs left -> right, raw X runs bottom -> top (so swap and invert):
+    //   screen_x = map(raw_y, BOARD_TOUCH_CAL_RAWY_LEFT, BOARD_TOUCH_CAL_RAWY_RIGHT, 0, 479)
+    //   screen_y = map(raw_x, BOARD_TOUCH_CAL_RAWX_TOP,  BOARD_TOUCH_CAL_RAWX_BOTTOM, 0, 319)
+    // That linear map is accurate to about +/-15 px. The panel is skewed: raw X at the top edge
+    // reads ~300 higher on the right than on the left. For better accuracy interpolate
+    // bilinearly between the four corner points measured at screen (20,20) (459,20) (20,299) (459,299):
+    //   top-left raw (x 2865, y 279), top-right (3169, 3733), bottom-left (330, 260), bottom-right (319, 3722)
+    #define BOARD_TOUCH_CAL_ROTATION    1
+    #define BOARD_TOUCH_CAL_RAWY_LEFT   120
+    #define BOARD_TOUCH_CAL_RAWY_RIGHT  3884
+    #define BOARD_TOUCH_CAL_RAWX_TOP    3200
+    #define BOARD_TOUCH_CAL_RAWX_BOTTOM 130
+
+    #define BOARD_HAS_SD_CARD   1       // microSD on the FeatherWing (verified)
+    #define BOARD_SD_SCK        BOARD_SPI_SCK
+    #define BOARD_SD_MISO       BOARD_SPI_MISO
+    #define BOARD_SD_MOSI       BOARD_SPI_MOSI
+    #define BOARD_SD_CS         14
 
 /* ---------------------------------------------------------------------------- */
 #elif defined(BOARD_S3_DEVKITC1_N16R8)

@@ -49,6 +49,7 @@ Host is Windows; `pio` is not on PATH.
 | `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU**, SIM7080G modem. MAC 10:BD:A3:6D:B2:94 | ESP32-S3 rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (S3R2) | none | – (no USB-UART chip) | COM19 (flash + console) |
 | `m22_thingplus` | 22 | SparkFun ESP32 Thing Plus WRL-15663, WROOM-32D, micro-USB, on-board antenna, Qwiic, LiPo charger. MAC E8:DB:84:3D:35:7C | ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM (probe: PSRAM ID read fails) | blue GPIO13, HIGH = on (verified) | COM24 (CP2102) | – |
 | `m23_heltec_wk32v2` | 23 | Heltec WiFi Kit 32 V2 (silkscreen "HTIT-WB32"), micro-USB, 0.96" OLED, on-board antenna, LiPo charger. MAC 08:3A:F2:71:2D:C8 | ESP32-D0WDQ6 rev v1.0, 8 MB flash (DIO), no PSRAM, **26 MHz crystal** | white GPIO25, HIGH = on (verified) | COM4 (CP2102, shared with Module 12) | – |
+| `m25_feather_tft35` | 25 | Adafruit HUZZAH32 ESP32 Feather (WROOM-32E, micro-USB on the left) + 3.5" 480x320 TFT FeatherWing V1 (HX8357D, STMPE610 resistive touch, microSD), LiPo. MAC E0:E2:E6:9B:87:00 | ESP32-D0WD-V3 rev v3.0, 4 MB flash, no PSRAM | red GPIO13, HIGH = on (verified) | COM27 (CP210x) | – |
 | `m26_wt32sc01` | 26 | Wireless-tag WT32-SC01 V3.2, ESP32-WROVER-B, USB-C, 3.5" 320x480 LCD (ST7796, SPI) + FT6336U capacitive touch. MAC 30:83:98:4A:24:24 | ESP32-D0WD rev v1.0, 4 MB flash, **8 MB PSRAM chip, 4 MB mapped** (ESP-IDF boot log) | none (red power LED only, verified) | COM25 (CP210x) | – |
 | `m27_elecrow7` | 27 | Elecrow CrowPanel ESP32 7.0" (silkscreen "ESP32 Display-7 Inch", no version; no PCA9557 = pre-V3.0), ESP32-S3-WROOM-1-N4R8, USB-C, 800x480 RGB LCD + GT911 touch. MAC EC:DA:3B:98:6B:DC | ESP32-S3 rev v0.2: 4 MB quad flash + 8 MB octal PSRAM in-package (S3R8) | none (red PWR LED only, verified) | COM26 (CH340) | – (USB-C goes to the CH340) |
 
@@ -142,6 +143,13 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
   - GPIO37 reads ~1.7 V without a battery; the battery divider is not verified, so `board.h` has no battery pin.
   - Heltec's online docs describe only the ESP32-S3 version (V3); for V2 rely on the Arduino variant `heltec_wifi_kit_32` and tests.
   - Factory content: Heltec OLED factory test ("Serial initial done", "OLED initial done!"). Full backup: `C:/pio-build/board-backups/heltec_wifikit32v2_COM4_083af2712dc8_full8MB.bin`.
+- **Adafruit Feather + 3.5" TFT FeatherWing (Module 25):**
+  - LCD HX8357D on the shared SPI bus (SCK 5, MOSI 18, MISO 19), CS 15, DC 33, reset tied to the Feather's RESET, backlight always on. Verified with `Adafruit_HX8357`: `setRotation(1)` = 480x320 landscape, micro-USB on the left, colours correct.
+  - Touch: STMPE610 resistive (chip ID 0x0811), SPI CS 32. This is the V1 FeatherWing; the V2 wing uses a TSC2007 on I2C 0x48 instead (none found here). `Adafruit_STMPE610` and `Adafruit_TSC2007` both define `TS_Point` and can't be compiled together.
+  - Touch calibration is per unit and the panel is skewed (raw X at the top edge ~300 higher on the right). `board.h` has a linear range (+/-15 px) and the four measured corner points for a bilinear map. A linear map put a top-right touch ~25 px too high.
+  - microSD: CS 14, verified with a 15 GB SDHC card. VBAT: GPIO35 (A13) through a 1:2 divider, read 4.26 V on a charged LiPo.
+  - Buttons: RESET on the Feather and on the FeatherWing; the wing's "Enable" switch turns the Feather's regulator off. No user button.
+  - Factory content: the user's own app (WiFi static IP, OTA, Telnet). Full backup: `C:/pio-build/board-backups/feather_huzzah32_COM27_e0e2e69b8700_full4MB.bin`.
 - **WT32-SC01 V3.2 (Module 26):**
   - LCD: ST7796, SPI (HSPI), 3-wire/write-only: MOSI 13, SCLK 14, CS 15, DC 21, RST 22, backlight GPIO23 (PWM, HIGH = on). Rotation 0 = 320x480 portrait with USB at the bottom; colours correct with LovyanGFX `Panel_ST7796` defaults. Verified.
   - Touch: FT6336U (chip ID reg 0xA3 = 0x64, panel ID reg 0xA8 = 0x11) at I2C 0x38, SDA 18 / SCL 19, INT 39; raw range 0-319 x 0-479 matches the LCD at rotation 0. LovyanGFX: `Touch_FT5x06`. Verified.

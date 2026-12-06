@@ -28,6 +28,7 @@ It works with both frameworks of the `espressif32` platform:
 | `m20_lilygo_sim7080g` | LILYGO T-SIM7080G-S3 Standard (no PMU), SIM7080G modem | 16 MB quad / 2 MB quad | none |
 | `m22_thingplus` | SparkFun ESP32 Thing Plus WRL-15663 (WROOM-32D, micro-USB, Qwiic) | 16 MB / – | blue, GPIO13 |
 | `m23_heltec_wk32v2` | Heltec WiFi Kit 32 V2 (HTIT-WB32), 0.96" SSD1306 OLED, 26 MHz crystal | 8 MB / – | white, GPIO25 |
+| `m25_feather_tft35` | Adafruit HUZZAH32 Feather + 3.5" 480x320 TFT FeatherWing (HX8357D, STMPE610 resistive touch, microSD) | 4 MB / – | red, GPIO13 |
 | `m26_wt32sc01` | Wireless-tag WT32-SC01 V3.2 (WROVER-B), 3.5" 320x480 ST7796 LCD + FT6336U touch | 4 MB / 8 MB (4 MB mapped) | none |
 | `m27_elecrow7` | Elecrow CrowPanel ESP32 7.0" (pre-V3.0), 800x480 RGB LCD + GT911 touch | 4 MB quad / 8 MB octal | none |
 
