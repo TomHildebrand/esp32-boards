@@ -69,6 +69,45 @@ To add a hardware type, you need four things:
 - an `#elif` block in `board.h` that defines every macro listed in its header comment
 - a check of the flash type with esptool first
 
+## Adding a new board: test procedure
+
+Board work is done from the **ESP-IDF-Hello-World** project's Claude session, in this repo (the
+standalone clone at `OneDrive\Documents\#101-ESP-IDF\esp32-boards`), never in an application project.
+The user names the board, its module number and its COM port, then connects one physical board.
+The user can watch the board (LEDs, screen) and report what they see.
+
+1. **Identify, read-only:** `esptool flash_id` gives the chip, revision, crystal, flash size and maker,
+   flash type and voltage (S3), and "Embedded PSRAM" (S3). Look up the USB-UART chip and its
+   serial number in Windows (`Get-PnpDevice`). Two boards with the same CP2102 serial number get the
+   same COM port (see "CP2102 serial number" below).
+2. **Gather the data:** start with the Arduino variant (`~/.platformio/packages/framework-arduinoespressif32/variants/<board>/pins_arduino.h`) and the PlatformIO board JSON. Then look at the
+   user's older projects under `OneDrive\Documents\$ 1 PlatformIO\Projects` (pin configs for
+   LovyanGFX, touch, etc.), the maker's docs (use the web-fetch agent; some sites refuse it), and
+   library autodetect tables (e.g. LovyanGFX `LGFX_AutoDetect_ESP32_all.hpp`). Note the source of
+   every fact. Don't read the user's `MyPasswords*.h` files.
+3. **Back up before flashing anything:** `esptool read_flash 0 <full size> <file>`, then
+   `verify_flash` against it. Store it in `C:/pio-build/board-backups/<board>_<COM>_<mac>_full<N>MB.bin`.
+   Check the serial output of the factory firmware first, so you know what to expect after the restore.
+4. **Probe program:** build a small Arduino sketch in the session scratchpad (not in a repo). It
+   reports the chip, flash, PSRAM (`-DBOARD_HAS_PSRAM`) and MAC, blinks the LED candidate, logs button
+   presses, scans I2C, and draws on any display: a border, a different colour in each corner, large
+   text with the module number, and a dot at each touch point. Log the serial port to a file in the
+   background (several minutes) while the user tests.
+5. **Ask the user:** LED colour and blink; other LEDs; buttons and labels; text the right way up,
+   corner colours (which colour in which corner, where the USB plug is); colours correct; does the touch
+   dot land under the finger (touch the four corners, then the centre, in a set order). For resistive
+   touch, log raw values and fit a calibration.
+6. **Check the framework settings on the hardware:** build ESP-IDF Hello World for the new env and
+   flash it. Its boot log confirms the crystal (garbage output = wrong `CONFIG_XTAL_FREQ`), the flash size
+   and the PSRAM ("Found 8MB PSRAM device"). Build `examples/arduino-blink` for the new env and a few
+   existing ones.
+7. **Restore** the backup with `write_flash 0 <file>`, then `verify_flash`, and check that the factory
+   firmware's serial output is back.
+8. **Record:** add the `[hw_*]` section, the `[env:mNN_*]` (in module order), the `board.h` block (mark
+   anything not tested on hardware), the sdkconfig defaults file, a row in the module tables of this file
+   and `README.md`, and a gotchas entry (including the backup path). Commit locally. Push and update the
+   projects' submodules only when the user says so.
+
 ## Commands
 
 ```sh
