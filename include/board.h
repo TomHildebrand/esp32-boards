@@ -52,6 +52,25 @@
     #define BOARD_HAS_NATIVE_USB 0
 
 /* ---------------------------------------------------------------------------- */
+#elif defined(BOARD_SPARKFUN_ESP32_THING_PLUS)
+    // SparkFun ESP32 Thing Plus WRL-15663 (micro-USB, Feather form factor), ESP32-WROOM-32D,
+    // on-board antenna, CP2102 USB-UART, Qwiic connector, LiPo charger (JST 2-pin).
+    // Verified on Module 22 (2026-12-06): ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM,
+    // blue LED on GPIO13 (HIGH = on), BOOT button on GPIO0. No other LED lit on USB power.
+    // GPIO6-11 are wired to the SPI flash; GPIO34/36/39 are input-only.
+    #define BOARD_NAME          "SparkFun ESP32 Thing Plus (WROOM-32D), on-board antenna"
+    #define BOARD_PIN_LED       13      // blue LED labelled "13" (verified)
+    #define BOARD_LED_IS_RGB    0
+    #define BOARD_PIN_BUTTON    0       // BOOT button (active low, verified)
+    #define BOARD_FLASH_MB      16
+    #define BOARD_PSRAM_MB      0
+    #define BOARD_HAS_NATIVE_USB 0
+
+    // Qwiic / I2C (from the Arduino variant esp32thing_plus, not verified on hardware)
+    #define BOARD_I2C_SDA       23
+    #define BOARD_I2C_SCL       22
+
+/* ---------------------------------------------------------------------------- */
 #elif defined(BOARD_S3_DEVKITC1_N16R8)
     // 44-pin ESP32-S3-DevKitC-1 clones (CH343 USB-UART), WROOM-1 / WROOM-1U module
     #if BOARD_ANTENNA_EXTERNAL

@@ -1,0 +1,2 @@
+# ESP32 with 16 MB quad flash, no PSRAM (SparkFun ESP32 Thing Plus / ESP32-WROOM-32D 16 MB)
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y

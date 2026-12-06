@@ -47,6 +47,7 @@ Host is Windows; `pio` is not on PATH.
 | `m18_esp32s3` | 18 | ESP32-S3-DevKitC-1**U** N16R8 44-pin clone, **external antenna** (U.FL) | same | WS2812 GPIO48 (verified) | COM13 | COM18 |
 | `m19_esp32s3` | 19 | **Genuine Espressif** ESP32-S3-DevKitC-1 N32R16V, 44-pin, on-board antenna | 32 MB octal flash + 16 MB octal PSRAM (1.8 V) | WS2812 GPIO38 (verified) | COM14 (CP210x) | COM16 |
 | `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU**, SIM7080G modem. MAC 10:BD:A3:6D:B2:94 | ESP32-S3 rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (S3R2) | none | – (no USB-UART chip) | COM19 (flash + console) |
+| `m22_thingplus` | 22 | SparkFun ESP32 Thing Plus WRL-15663, WROOM-32D, micro-USB, on-board antenna, Qwiic, LiPo charger. MAC E8:DB:84:3D:35:7C | ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM (probe: PSRAM ID read fails) | blue GPIO13, HIGH = on (verified) | COM24 (CP2102) | – |
 
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
@@ -129,6 +130,7 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
       - COM23: diagnostics, used for modem firmware upgrades
       - plus a Windows modem and a WWAN network adapter
     - `pnputil` exists only in 64-bit System32. From a 32-bit "(x86)" PowerShell, call it as `$env:windir\Sysnative\pnputil.exe`.
+- **SparkFun ESP32 Thing Plus (Module 22):** no power LED is visible on USB power; only the blue GPIO13 LED. I2C SDA 23 / SCL 22 come from the Arduino variant `esp32thing_plus` (not verified on hardware). SparkFun's learn.sparkfun.com pages refuse automated fetches; GitHub `sparkfun/ESP32_Thing_Plus` and the product page work. Factory content on this unit was a simple blink sketch ("hello world!", "blink on/off"); full backup at `C:/pio-build/board-backups/thingplus_COM24_e8db843d357c_full16MB.bin`.
 - Don't probe COM3: it's an LG device, not an ESP board.
 
 ## Repo
