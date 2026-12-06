@@ -27,6 +27,7 @@ It works with both frameworks of the `espressif32` platform:
 | `m19_esp32s3` | Espressif ESP32-S3-DevKitC-1 N32R16V (genuine) | 32 MB octal / 16 MB | WS2812, GPIO38 |
 | `m20_lilygo_sim7080g` | LILYGO T-SIM7080G-S3 Standard (no PMU), SIM7080G modem | 16 MB quad / 2 MB quad | none |
 | `m22_thingplus` | SparkFun ESP32 Thing Plus WRL-15663 (WROOM-32D, micro-USB, Qwiic) | 16 MB / – | blue, GPIO13 |
+| `m23_heltec_wk32v2` | Heltec WiFi Kit 32 V2 (HTIT-WB32), 0.96" SSD1306 OLED, 26 MHz crystal | 8 MB / – | white, GPIO25 |
 
 ## Using it in a project
 

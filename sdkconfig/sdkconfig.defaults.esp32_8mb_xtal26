@@ -1,0 +1,4 @@
+# ESP32 with 8 MB quad flash, no PSRAM, 26 MHz crystal (Heltec WiFi Kit 32 V2)
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+# 26 MHz crystal: with the default 40 MHz setting the console baud rate is wrong
+CONFIG_XTAL_FREQ_26=y

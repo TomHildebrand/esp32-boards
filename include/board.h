@@ -15,7 +15,12 @@
  * plus optional feature flags (BOARD_HAS_MODEM, BOARD_HAS_SD_CARD, BOARD_HAS_CAMERA_PORT,
  * BOARD_HAS_METER_IO) and their pins. BOARD_HAS_METER_IO = the module sits on the
  * IoT Controller PCB: BOARD_METER_GPIOS / BOARD_METER_LED_GPIOS / BOARD_METER_LED_ON
- * (per-LED "on" level, 1 or 0) / BOARD_METER_CLOSED, BOARD_METER_COUNT entries each. Apps state their requirements with #if checks, e.g.
+ * (per-LED "on" level, 1 or 0) / BOARD_METER_CLOSED, BOARD_METER_COUNT entries each.
+ * BOARD_HAS_DISPLAY = built-in display: BOARD_DISPLAY_DRIVER (string, e.g. "SSD1306"),
+ * BOARD_DISPLAY_WIDTH / _HEIGHT (pixels, native orientation), BOARD_DISPLAY_BUS_I2C (1 = I2C)
+ * with BOARD_DISPLAY_I2C_ADDR / _SDA / _SCL, BOARD_DISPLAY_RST (-1 = none).
+ * BOARD_PIN_VEXT / BOARD_VEXT_ON: switched peripheral power rail and the level that turns it on.
+ * Apps state their requirements with #if checks, e.g.
  *   #if BOARD_PSRAM_MB < 2
  *   #error "This app needs at least 2 MB PSRAM"
  *   #endif
@@ -69,6 +74,40 @@
     // Qwiic / I2C (from the Arduino variant esp32thing_plus, not verified on hardware)
     #define BOARD_I2C_SDA       23
     #define BOARD_I2C_SCL       22
+
+/* ---------------------------------------------------------------------------- */
+#elif defined(BOARD_HELTEC_WIFI_KIT_32_V2)
+    // Heltec WiFi Kit 32 V2 (silkscreen "HTIT-WB32"), ESP32-D0WDQ6, micro-USB, CP2102,
+    // 0.96" OLED, on-board antenna, LiPo charger (SH1.25 2-pin).
+    // Verified on Module 23 (2026-12-06): ESP32-D0WDQ6 rev v1.0, 8 MB flash (DIO), no PSRAM,
+    // 26 MHz CRYSTAL (ESP-IDF needs CONFIG_XTAL_FREQ_26), white LED GPIO25 (HIGH = on),
+    // PRG button GPIO0, OLED answers at 0x3C on SDA 4 / SCL 15 after a reset pulse on GPIO16.
+    // The orange LED is the charge LED (always on without a battery), not GPIO-controlled.
+    // GPIO6-11 are wired to the SPI flash; GPIO34-39 are input-only.
+    #define BOARD_NAME          "Heltec WiFi Kit 32 V2 (HTIT-WB32), OLED, on-board antenna"
+    #define BOARD_PIN_LED       25      // white LED (verified)
+    #define BOARD_LED_IS_RGB    0
+    #define BOARD_PIN_BUTTON    0       // PRG button (active low, verified)
+    #define BOARD_FLASH_MB      8
+    #define BOARD_PSRAM_MB      0
+    #define BOARD_HAS_NATIVE_USB 0
+
+    // 0.96" OLED, 128x64, I2C (verified: text drawn, correct way up with flipScreenVertically()
+    // in the ThingPulse SSD1306 library). Pulse RST LOW for ~50 ms before init.
+    #define BOARD_HAS_DISPLAY       1
+    #define BOARD_DISPLAY_DRIVER    "SSD1306"
+    #define BOARD_DISPLAY_WIDTH     128
+    #define BOARD_DISPLAY_HEIGHT    64
+    #define BOARD_DISPLAY_BUS_I2C   1
+    #define BOARD_DISPLAY_I2C_ADDR  0x3C
+    #define BOARD_DISPLAY_SDA       4
+    #define BOARD_DISPLAY_SCL       15
+    #define BOARD_DISPLAY_RST       16
+
+    // Vext (switched 3V3 for external parts), from the Arduino variant and Heltec's library
+    // (LOW = on). The probe drove it LOW; not verified whether the OLED needs it.
+    #define BOARD_PIN_VEXT      21
+    #define BOARD_VEXT_ON       0
 
 /* ---------------------------------------------------------------------------- */
 #elif defined(BOARD_S3_DEVKITC1_N16R8)
@@ -197,4 +236,7 @@
 #endif
 #ifndef BOARD_HAS_METER_IO
     #define BOARD_HAS_METER_IO      0
+#endif
+#ifndef BOARD_HAS_DISPLAY
+    #define BOARD_HAS_DISPLAY       0
 #endif
