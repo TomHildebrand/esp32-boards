@@ -49,6 +49,7 @@ Host is Windows; `pio` is not on PATH.
 | `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU**, SIM7080G modem. MAC 10:BD:A3:6D:B2:94 | ESP32-S3 rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (S3R2) | none | – (no USB-UART chip) | COM19 (flash + console) |
 | `m22_thingplus` | 22 | SparkFun ESP32 Thing Plus WRL-15663, WROOM-32D, micro-USB, on-board antenna, Qwiic, LiPo charger. MAC E8:DB:84:3D:35:7C | ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM (probe: PSRAM ID read fails) | blue GPIO13, HIGH = on (verified) | COM24 (CP2102) | – |
 | `m23_heltec_wk32v2` | 23 | Heltec WiFi Kit 32 V2 (silkscreen "HTIT-WB32"), micro-USB, 0.96" OLED, on-board antenna, LiPo charger. MAC 08:3A:F2:71:2D:C8 | ESP32-D0WDQ6 rev v1.0, 8 MB flash (DIO), no PSRAM, **26 MHz crystal** | white GPIO25, HIGH = on (verified) | COM4 (CP2102, shared with Module 12) | – |
+| `m26_wt32sc01` | 26 | Wireless-tag WT32-SC01 V3.2, ESP32-WROVER-B, USB-C, 3.5" 320x480 LCD (ST7796, SPI) + FT6336U capacitive touch. MAC 30:83:98:4A:24:24 | ESP32-D0WD rev v1.0, 4 MB flash, **8 MB PSRAM chip, 4 MB mapped** (ESP-IDF boot log) | none (red power LED only, verified) | COM25 (CP210x) | – |
 
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
@@ -140,6 +141,14 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
   - GPIO37 reads ~1.7 V without a battery; the battery divider is not verified, so `board.h` has no battery pin.
   - Heltec's online docs describe only the ESP32-S3 version (V3); for V2 rely on the Arduino variant `heltec_wifi_kit_32` and tests.
   - Factory content: Heltec OLED factory test ("Serial initial done", "OLED initial done!"). Full backup: `C:/pio-build/board-backups/heltec_wifikit32v2_COM4_083af2712dc8_full8MB.bin`.
+- **WT32-SC01 V3.2 (Module 26):**
+  - LCD: ST7796, SPI (HSPI), 3-wire/write-only: MOSI 13, SCLK 14, CS 15, DC 21, RST 22, backlight GPIO23 (PWM, HIGH = on). Rotation 0 = 320x480 portrait with USB at the bottom; colours correct with LovyanGFX `Panel_ST7796` defaults. Verified.
+  - Touch: FT6336U (chip ID reg 0xA3 = 0x64, panel ID reg 0xA8 = 0x11) at I2C 0x38, SDA 18 / SCL 19, INT 39; raw range 0-319 x 0-479 matches the LCD at rotation 0. LovyanGFX: `Touch_FT5x06`. Verified.
+  - PSRAM: ESP-IDF reports "Found 8MB PSRAM device ... 4MB is mapped"; Arduino reports 4 MB. `BOARD_PSRAM_MB` is 4 (usable). The upper 4 MB needs the himem API.
+  - ESP32 rev v1.0: PSRAM needs the cache workaround (`-mfix-esp32-psram-cache-issue`, `CONFIG_SPIRAM_CACHE_WORKAROUND`).
+  - No user LED or button; red power LED only. GPIO16/17 are used by the PSRAM.
+  - Pins came from the LovyanGFX autodetect table (`board_WT32_SC01`) and were confirmed with a probe.
+  - Factory content: the user's own app (WiFi static IP, OTA, Telnet). Full backup: `C:/pio-build/board-backups/wt32sc01v32_COM25_3083984a2424_full4MB.bin`.
 - **CP2102 serial number "0001"** (Modules 12 and 23): Windows assigns the COM port by USB serial number, so every board whose CP2102 reports "0001" gets COM4. Connect only one of them at a time.
 - Don't probe COM3: it's an LG device, not an ESP board.
 

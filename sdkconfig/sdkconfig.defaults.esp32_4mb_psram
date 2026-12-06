@@ -1,0 +1,5 @@
+# ESP32 with 4 MB quad flash + PSRAM (ESP32-WROVER-B, e.g. WT32-SC01 V3.2)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_SPIRAM=y
+# ESP32 rev v1 needs the PSRAM cache workaround (default when SPIRAM is on)
+CONFIG_SPIRAM_CACHE_WORKAROUND=y

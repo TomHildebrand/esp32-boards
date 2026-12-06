@@ -18,7 +18,11 @@
  * (per-LED "on" level, 1 or 0) / BOARD_METER_CLOSED, BOARD_METER_COUNT entries each.
  * BOARD_HAS_DISPLAY = built-in display: BOARD_DISPLAY_DRIVER (string, e.g. "SSD1306"),
  * BOARD_DISPLAY_WIDTH / _HEIGHT (pixels, native orientation), BOARD_DISPLAY_BUS_I2C (1 = I2C)
- * with BOARD_DISPLAY_I2C_ADDR / _SDA / _SCL, BOARD_DISPLAY_RST (-1 = none).
+ * with BOARD_DISPLAY_I2C_ADDR / _SDA / _SCL, or BOARD_DISPLAY_BUS_SPI (1 = SPI) with
+ * BOARD_DISPLAY_SPI_HOST_NUM (1 = HSPI/SPI2, 2 = VSPI/SPI3) / _MOSI / _MISO / _SCLK / _CS / _DC;
+ * BOARD_DISPLAY_RST (-1 = none), BOARD_DISPLAY_BL (backlight, -1 = none) / BOARD_DISPLAY_BL_ON.
+ * BOARD_HAS_TOUCH = touch panel: BOARD_TOUCH_DRIVER (string), BOARD_TOUCH_I2C_ADDR / _SDA / _SCL /
+ * _INT / _RST (-1 = none), raw range BOARD_TOUCH_X_MAX / _Y_MAX in the display's native orientation.
  * BOARD_PIN_VEXT / BOARD_VEXT_ON: switched peripheral power rail and the level that turns it on.
  * Apps state their requirements with #if checks, e.g.
  *   #if BOARD_PSRAM_MB < 2
@@ -108,6 +112,49 @@
     // (LOW = on). The probe drove it LOW; not verified whether the OLED needs it.
     #define BOARD_PIN_VEXT      21
     #define BOARD_VEXT_ON       0
+
+/* ---------------------------------------------------------------------------- */
+#elif defined(BOARD_WT32_SC01_V32)
+    // Wireless-tag WT32-SC01 V3.2: ESP32-WROVER-B, 3.5" 320x480 LCD (ST7796, SPI),
+    // FT6336U capacitive touch, USB-C with CP210x. Verified on Module 26 (2026-12-06):
+    // ESP32-D0WD rev v1.0, 4 MB flash, PSRAM found, LCD + touch + backlight working
+    // (rotation 0 = portrait with USB at the bottom; colours correct; touch matches).
+    // Red power LED only, no user LED. GPIO6-11: flash; GPIO16/17: PSRAM (WROVER).
+    #define BOARD_NAME          "Wireless-tag WT32-SC01 V3.2 (WROVER-B), 3.5\" LCD + touch"
+    #define BOARD_PIN_LED       (-1)    // no user LED (red power LED only, verified)
+    #define BOARD_LED_IS_RGB    0
+    #define BOARD_PIN_BUTTON    (-1)    // no user button
+    #define BOARD_FLASH_MB      4
+    #define BOARD_PSRAM_MB      4       // usable: 8 MB chip (ESP-IDF "Found 8MB PSRAM device"), but the
+                                        // ESP32 maps only 4 MB; the upper 4 MB only via the himem API
+    #define BOARD_HAS_NATIVE_USB 0
+
+    // 3.5" LCD, 320x480 portrait (USB at the bottom), ST7796 on SPI (write-only, 3-wire)
+    #define BOARD_HAS_DISPLAY           1
+    #define BOARD_DISPLAY_DRIVER        "ST7796"
+    #define BOARD_DISPLAY_WIDTH         320
+    #define BOARD_DISPLAY_HEIGHT        480
+    #define BOARD_DISPLAY_BUS_SPI       1
+    #define BOARD_DISPLAY_SPI_HOST_NUM  1       // HSPI (SPI2)
+    #define BOARD_DISPLAY_SPI_MOSI      13
+    #define BOARD_DISPLAY_SPI_MISO      (-1)    // not readable
+    #define BOARD_DISPLAY_SPI_SCLK      14
+    #define BOARD_DISPLAY_SPI_CS        15
+    #define BOARD_DISPLAY_SPI_DC        21
+    #define BOARD_DISPLAY_RST           22
+    #define BOARD_DISPLAY_BL            23      // backlight, PWM-dimmable
+    #define BOARD_DISPLAY_BL_ON         1
+
+    // Capacitive touch: FT6336U (chip ID 0xA3 = 0x64, panel ID 0xA8 = 0x11), I2C
+    #define BOARD_HAS_TOUCH         1
+    #define BOARD_TOUCH_DRIVER      "FT6336U"   // FT5x06 family (LovyanGFX: Touch_FT5x06)
+    #define BOARD_TOUCH_I2C_ADDR    0x38
+    #define BOARD_TOUCH_SDA         18
+    #define BOARD_TOUCH_SCL         19
+    #define BOARD_TOUCH_INT         39          // input-only pin
+    #define BOARD_TOUCH_RST         (-1)
+    #define BOARD_TOUCH_X_MAX       319
+    #define BOARD_TOUCH_Y_MAX       479
 
 /* ---------------------------------------------------------------------------- */
 #elif defined(BOARD_S3_DEVKITC1_N16R8)
@@ -239,4 +286,7 @@
 #endif
 #ifndef BOARD_HAS_DISPLAY
     #define BOARD_HAS_DISPLAY       0
+#endif
+#ifndef BOARD_HAS_TOUCH
+    #define BOARD_HAS_TOUCH         0
 #endif
