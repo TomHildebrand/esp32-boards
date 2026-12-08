@@ -55,6 +55,12 @@ Host is Windows; `pio` is not on PATH.
 | `m26_wt32sc01` | 26 | Wireless-tag WT32-SC01 V3.2, ESP32-WROVER-B, USB-C, 3.5" 320x480 LCD (ST7796, SPI) + FT6336U capacitive touch. MAC 30:83:98:4A:24:24 | ESP32-D0WD rev v1.0, 4 MB flash, **8 MB PSRAM chip, 4 MB mapped** (ESP-IDF boot log) | none (red power LED only, verified) | COM25 (CP210x) | – |
 | `m27_elecrow7` | 27 | Elecrow CrowPanel ESP32 7.0" (silkscreen "ESP32 Display-7 Inch", no version; no PCA9557 = pre-V3.0), ESP32-S3-WROOM-1-N4R8, USB-C, 800x480 RGB LCD + GT911 touch. MAC EC:DA:3B:98:6B:DC | ESP32-S3 rev v0.2: 4 MB quad flash + 8 MB octal PSRAM in-package (S3R8) | none (red PWR LED only, verified) | COM26 (CH340) | – (USB-C goes to the CH340) |
 
+**Production units: Module 13 (San Diego, test twin 12) and Module 21 (Sacramento, test twin 20).**
+Their envs have an upload guard (custom `upload_command` that always fails), so PlatformIO never uploads
+to them. Building is fine. **Never remove the guard. Bypass it only when the user explicitly authorizes
+that specific upload.** The bypass is flashing the built `firmware.bin` directly with esptool; the guard
+itself is never edited. Normal updates go over the air.
+
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
 How the hardware types relate:
