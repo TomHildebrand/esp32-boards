@@ -47,7 +47,7 @@ Host is Windows; `pio` is not on PATH.
 | `m18_esp32s3` | 18 | ESP32-S3-DevKitC-1**U** N16R8 44-pin clone, **external antenna** (U.FL) | same | WS2812 GPIO48 (verified) | COM13 | COM18 |
 | `m19_esp32s3` | 19 | **Genuine Espressif** ESP32-S3-DevKitC-1 N32R16V, 44-pin, on-board antenna | 32 MB octal flash + 16 MB octal PSRAM (1.8 V) | WS2812 GPIO38 (verified) | COM14 (CP210x) | COM16 |
 | `m20_lilygo_sim7080g` | 20 | LILYGO T-SIM7080G-S3, variant **without PMU**, SIM7080G modem. MAC 10:BD:A3:6D:B2:94 | ESP32-S3 rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (S3R2) | none | – (no USB-UART chip) | COM19 (flash + console) |
-| `m21_lilygo_sim7080g` | 21 | Same hardware type as Module 20 (its test twin). **PRODUCTION unit** (Oliver, Sacramento, LTE); updated over the air (Hologram). **Uploads from PlatformIO are blocked** (custom `upload_command` that always fails) | same as 20 (not verified with esptool) | none | – (not on this PC) | – |
+| `m21_lilygo_sim7080g` | 21 | LILYGO T-SIM7080G-S3, same hardware type as Module 20 (its test twin); probably **without PMU** (inferred, see gotchas), SIM7080G modem. MAC 10:BD:A3:6F:B5:10. **PRODUCTION unit** (Oliver, Sacramento, LTE). OTA over LTE not implemented yet: updates by USB only, with the user's explicit go-ahead for each upload. **Uploads from PlatformIO are blocked** (custom `upload_command` that always fails) | ESP32-S3 (QFN56) rev v0.2: 16 MB quad flash 3.3 V + **2 MB quad PSRAM** in-package (AP_3v3), verified with esptool 2026-12-14 | none | – (no USB-UART chip) | COM28 for now (flash + console; leaves with the unit) |
 | `m22_thingplus` | 22 | SparkFun ESP32 Thing Plus WRL-15663, WROOM-32D, micro-USB, on-board antenna, Qwiic, LiPo charger. MAC E8:DB:84:3D:35:7C | ESP32-D0WD rev v1.0, 16 MB flash (DIO), no PSRAM (probe: PSRAM ID read fails) | blue GPIO13, HIGH = on (verified) | COM24 (CP2102) | – |
 | `m23_heltec_wk32v2` | 23 | Heltec WiFi Kit 32 V2 (silkscreen "HTIT-WB32"), micro-USB, 0.96" OLED, on-board antenna, LiPo charger. MAC 08:3A:F2:71:2D:C8 | ESP32-D0WDQ6 rev v1.0, 8 MB flash (DIO), no PSRAM, **26 MHz crystal** | white GPIO25, HIGH = on (verified) | COM4 (CP2102, shared with Module 12) | – |
 | `m24_heltec_wk32v2` | 24 | Heltec WiFi Kit 32 V2, same as Module 23 | same as 23 (not verified with esptool) | white GPIO25 (not verified) | COM4 (CP2102, shared with Modules 12 and 23) | – |
@@ -59,7 +59,8 @@ Host is Windows; `pio` is not on PATH.
 Their envs have an upload guard (custom `upload_command` that always fails), so PlatformIO never uploads
 to them. Building is fine. **Never remove the guard. Bypass it only when the user explicitly authorizes
 that specific upload.** The bypass is flashing the built `firmware.bin` directly with esptool; the guard
-itself is never edited. Normal updates go over the air.
+itself is never edited. Normal updates go over the air. Exception: Module 21 has no over-the-air update yet
+(OTA over LTE is Oliver LTE phase 5), so until then it is updated by USB only, through that bypass.
 
 Modules 14–19 have two USB plugs. On 14–18 (clones) the right plug is the CH343 USB-UART, the left one native USB. On 19 (genuine Espressif) the left plug is the CP210x USB-UART, the right one native USB. Port numbers were verified on the development PC on 2026-11-25. `upload_port`/`monitor_port` use the UART port; the native USB port is recorded as `custom_usb_port` (information only).
 
@@ -181,6 +182,14 @@ All projects live in OneDrive, so each project sets `build_dir = C:/pio-build/<p
       - COM23: diagnostics, used for modem firmware upgrades
       - plus a Windows modem and a WWAN network adapter
     - `pnputil` exists only in 64-bit System32. From a 32-bit "(x86)" PowerShell, call it as `$env:windir\Sysnative\pnputil.exe`.
+- **LILYGO T-SIM7080G-S3 (Module 21, Sacramento PRODUCTION):** verified with esptool on 2026-12-14 (from the Oliver project).
+  - ESP32-S3 (QFN56) rev v0.2, USB-Serial/JTAG, MAC 10:BD:A3:6F:B5:10.
+  - 16 MB quad flash, 3.3 V (eFuse: quad; manufacturer 0x46, device 0x4018) + 2 MB quad PSRAM in the package (esptool: "Embedded PSRAM 2MB (AP_3v3)"). Same as Module 20.
+  - Modem SIM7080G, firmware `1951B17SIM7080`. Hologram SIM, APN `hologram`.
+  - COM28 on the development PC for now (flash + console over USB-Serial/JTAG); it leaves when the unit goes to Sacramento. Not in `boards.ini`, so the guard stays the only upload path setting.
+  - **Updates:** OTA over LTE is not implemented yet (Oliver LTE phase 5). Until then, updates are by USB only (esptool, guard bypass), with the user's explicit go-ahead for each upload.
+  - **PMU:** probably the variant **without** PMU, like Module 20. This is an inference, not checked on the board: the factory firmware contains no AXP2101/PMU code, and our firmware runs without PMU init.
+  - Factory firmware: LILYGO's TinyGSM AT-command bridge. Full backup in `C:/pio-build/backups/module21-factory/` (with a README).
 - **SparkFun ESP32 Thing Plus (Module 22):** no power LED is visible on USB power; only the blue GPIO13 LED. I2C SDA 23 / SCL 22 come from the Arduino variant `esp32thing_plus` (not verified on hardware). SparkFun's learn.sparkfun.com pages refuse automated fetches; GitHub `sparkfun/ESP32_Thing_Plus` and the product page work. Factory content on this unit was a simple blink sketch ("hello world!", "blink on/off"); full backup at `C:/pio-build/board-backups/thingplus_COM24_e8db843d357c_full16MB.bin`.
 - **Heltec WiFi Kit 32 V2 (Module 23):**
   - **26 MHz crystal.** Arduino 2.x auto-detects it. ESP-IDF needs `CONFIG_XTAL_FREQ_26=y` (in `sdkconfig.defaults.esp32_8mb_xtal26`); with the default 40 MHz the console baud rate is wrong. Verified: ESP-IDF Hello World prints cleanly at 115200.
