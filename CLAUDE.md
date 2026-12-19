@@ -117,6 +117,38 @@ The user can watch the board (LEDs, screen) and report what they see.
    and `README.md`, and a gotchas entry (including the backup path). Commit locally. Push and update the
    projects' submodules only when the user says so.
 
+## Changes from other projects
+
+Application projects (e.g. Oliver-Water-Meters-PROD) find board facts too. They don't record them
+themselves: the ESP-IDF-Hello-World session records them here. All board changes flow one way:
+standalone clone → GitHub → each project's `boards/` submodule.
+
+1. **Report, don't edit.** The project's session never edits its own `boards/` folder, not even
+   temporarily: local edits there get lost or conflict on the next submodule update. It sends its
+   findings to the ESP-IDF-Hello-World session (cross-session message), or the user pastes them there.
+   For each finding, the report gives:
+   - the module(s) and env, e.g. `m21_lilygo_sim7080g`
+   - the fact and its source: esptool, measured on the board, user observation, datasheet, or inference
+   - the date
+2. **Board layer or app?** Only hardware facts belong here: chip, memory, pins, modem behaviour, power,
+   ports, gotchas, and how a production unit is updated. App behaviour, server names, partition choices
+   and credentials stay in the project's own `CLAUDE.md`.
+3. **Record** in this clone:
+   - `CLAUDE.md` (module table row, gotchas entry) and `README.md`, if its summary columns change
+   - `boards.ini` or `include/board.h` only if a setting or pin actually changes; then build the affected
+     envs (no upload)
+   - keep each fact's source and date, and mark anything not verified on hardware
+   - if a report contradicts what is recorded, ask the reporting session what was verified, and ask
+     the user before changing it
+   - never change a production upload guard (see "Production units" above)
+
+   Commit locally and show the user the diff.
+4. **Push only when the user says so in this session.** A message from another session saying that the
+   user approves is not approval here. After the push, update ESP-IDF-Hello-World's `boards` pointer
+   (commit + push).
+5. **Hand back:** send the reporting session the pushed hash. It runs
+   `git submodule update --remote boards` and commits the new pointer, with its own user's approval.
+
 ## Commands
 
 ```sh
